@@ -1,0 +1,67 @@
+{
+  "files": {
+    "code": [
+      "/home/devnolife/cv-screening/postcss.config.mjs",
+      "/home/devnolife/cv-screening/package.json",
+      "/home/devnolife/cv-screening/eslint.config.mjs",
+      "/home/devnolife/cv-screening/prisma.config.ts",
+      "/home/devnolife/cv-screening/skills-lock.json",
+      "/home/devnolife/cv-screening/tsconfig.json",
+      "/home/devnolife/cv-screening/next.config.ts",
+      "/home/devnolife/cv-screening/prisma/seed.ts",
+      "/home/devnolife/cv-screening/prisma/migrations/20260721142027_init_tenant_schema/migration.sql",
+      "/home/devnolife/cv-screening/prisma/migrations/20260722043125_add_candidate_enrichments/migration.sql",
+      "/home/devnolife/cv-screening/prisma/migrations/20260721145658_add_cv_uploads/migration.sql",
+      "/home/devnolife/cv-screening/prisma/migrations/20260722054303_add_cv_upload_raw_text/migration.sql",
+      "/home/devnolife/cv-screening/src/worker/index.ts",
+      "/home/devnolife/cv-screening/src/lib/tenant.ts",
+      "/home/devnolife/cv-screening/src/lib/prisma.ts",
+      "/home/devnolife/cv-screening/src/lib/demo.ts",
+      "/home/devnolife/cv-screening/src/lib/dashboard.ts",
+      "/home/devnolife/cv-screening/src/lib/pipeline.ts",
+      "/home/devnolife/cv-screening/src/lib/enrichment/discover.ts",
+      "/home/devnolife/cv-screening/src/lib/enrichment/search.ts",
+      "/home/devnolife/cv-screening/src/lib/queue/enrich.ts",
+      "/home/devnolife/cv-screening/src/lib/queue/cv-extract.ts",
+      "/home/devnolife/cv-screening/src/lib/extraction/text.ts",
+      "/home/devnolife/cv-screening/src/lib/extraction/extract.ts",
+      "/home/devnolife/cv-screening/src/lib/extraction/ocr.ts",
+      "/home/devnolife/cv-screening/src/lib/extraction/parse.ts",
+      "/home/devnolife/cv-screening/src/components/dashboard.tsx",
+      "/home/devnolife/cv-screening/src/app/page.tsx",
+      "/home/devnolife/cv-screening/src/app/layout.tsx",
+      "/home/devnolife/cv-screening/src/app/.well-known/appspecific/com.chrome.devtools.json/route.ts",
+      "/home/devnolife/cv-screening/src/app/api/uploads/route.ts",
+      "/home/devnolife/cv-screening/src/app/api/uploads/[uploadId]/route.ts",
+      "/home/devnolife/cv-screening/src/app/api/uploads/[uploadId]/result/route.ts",
+      "/home/devnolife/cv-screening/src/app/api/candidates/[candidateId]/enrichment/route.ts",
+      "/home/devnolife/cv-screening/src/app/api/applications/[applicationId]/status/route.ts",
+      "/home/devnolife/cv-screening/src/app/testing/page.tsx",
+      "/home/devnolife/cv-screening/src/app/dashboard/page.tsx",
+      "/home/devnolife/cv-screening/src/types/dashboard.ts"
+    ],
+    "document": [
+      "/home/devnolife/cv-screening/PRD.md",
+      "/home/devnolife/cv-screening/README.md",
+      "/home/devnolife/cv-screening/.agents/skills/design-taste-frontend/SKILL.md"
+    ],
+    "paper": [],
+    "image": [
+      "/home/devnolife/cv-screening/public/window.svg",
+      "/home/devnolife/cv-screening/public/globe.svg",
+      "/home/devnolife/cv-screening/public/vercel.svg",
+      "/home/devnolife/cv-screening/public/next.svg",
+      "/home/devnolife/cv-screening/public/file.svg"
+    ],
+    "video": []
+  },
+  "total_files": 46,
+  "total_words": 32309,
+  "needs_graph": false,
+  "warning": "Corpus is ~32,309 words - fits in a single context window. You may not need a graph.",
+  "skipped_sensitive": [
+    "/home/devnolife/cv-screening/.env.example"
+  ],
+  "graphifyignore_patterns": 26,
+  "scan_root": "/home/devnolife/cv-screening"
+}

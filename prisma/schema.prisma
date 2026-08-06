@@ -1,0 +1,273 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Plan {
+  TRIAL
+  STARTER
+  GROWTH
+  ENTERPRISE
+}
+
+enum UserRole {
+  ADMIN
+  RECRUITER
+}
+
+enum JobStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  NEW
+  SHORTLIST
+  INTERVIEW
+  OFFER
+  REJECT
+}
+
+enum ProcessingStatus {
+  UPLOADED
+  EXTRACTING
+  PARSING
+  SCORING
+  READY
+  FAILED
+}
+
+enum EnrichmentStatus {
+  PENDING
+  SEARCHING
+  READY
+  FAILED
+}
+
+model Organization {
+  id            String         @id @default(uuid()) @db.Uuid
+  name          String
+  slug          String         @unique
+  plan          Plan           @default(TRIAL)
+  quotaCvMonth  Int            @default(50) @map("quota_cv_month")
+  retentionDays Int            @default(90) @map("retention_days")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  users         User[]
+  jobs          Job[]
+  candidates    Candidate[]
+  applications  Application[]
+  scoringLogs   ScoringLog[]
+  usageCounters UsageCounter[]
+  auditLogs     AuditLog[]
+  cvUploads     CvUpload[]
+  enrichments   CandidateEnrichment[]
+
+  @@map("orgs")
+}
+
+model User {
+  id           String       @id @default(uuid()) @db.Uuid
+  orgId        String       @map("org_id") @db.Uuid
+  email        String
+  name         String
+  passwordHash String       @map("password_hash")
+  role         UserRole     @default(RECRUITER)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, email])
+  @@unique([id, orgId])
+  @@index([orgId])
+  @@map("users")
+}
+
+model Job {
+  id           String        @id @default(uuid()) @db.Uuid
+  orgId        String        @map("org_id") @db.Uuid
+  title        String
+  department   String
+  description  String
+  location     String
+  workplace    String
+  status       JobStatus     @default(DRAFT)
+  rubric       Json
+  publishedAt  DateTime?     @map("published_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  organization Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  applications Application[]
+  cvUploads    CvUpload[]
+
+  @@unique([id, orgId])
+  @@index([orgId, status])
+  @@map("jobs")
+}
+
+model Candidate {
+  id              String        @id @default(uuid()) @db.Uuid
+  orgId           String        @map("org_id") @db.Uuid
+  slug            String
+  name            String
+  email           String?
+  phone           String?
+  headline        String
+  yearsExperience Int           @default(0) @map("years_experience")
+  location        String
+  summary         String
+  skills          String[]      @default([])
+  experience      Json
+  education       Json
+  certifications  Json?
+  languages       String[]      @default([])
+  profile         Json?
+  fileUrl         String?       @map("file_url")
+  fileHash        String?       @map("file_hash")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  organization    Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  applications    Application[]
+  enrichment      CandidateEnrichment?
+
+  @@unique([orgId, slug])
+  @@unique([orgId, fileHash])
+  @@unique([id, orgId])
+  @@index([orgId, name])
+  @@map("candidates")
+}
+
+model Application {
+  id               String            @id @default(uuid()) @db.Uuid
+  orgId            String            @map("org_id") @db.Uuid
+  jobId            String            @map("job_id") @db.Uuid
+  candidateId      String            @map("candidate_id") @db.Uuid
+  scoreTotal       Int?              @map("score_total")
+  scoreBreakdown   Json?             @map("score_breakdown")
+  redFlags         String[]          @default([]) @map("red_flags")
+  aiReasons        String[]          @default([]) @map("ai_reasons")
+  confidence       Float?
+  processingStatus ProcessingStatus  @default(UPLOADED) @map("processing_status")
+  status           ApplicationStatus @default(NEW)
+  reviewerNote     String?           @map("reviewer_note")
+  scoredAt         DateTime?         @map("scored_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  organization     Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  job              Job               @relation(fields: [jobId, orgId], references: [id, orgId], onDelete: Cascade)
+  candidate        Candidate         @relation(fields: [candidateId, orgId], references: [id, orgId], onDelete: Cascade)
+  scoringLogs      ScoringLog[]
+  cvUploads        CvUpload[]
+
+  @@unique([jobId, candidateId])
+  @@unique([id, orgId])
+  @@index([orgId, status])
+  @@index([jobId, scoreTotal])
+  @@map("applications")
+}
+
+model CvUpload {
+  id               String           @id @default(uuid()) @db.Uuid
+  orgId            String           @map("org_id") @db.Uuid
+  jobId            String           @map("job_id") @db.Uuid
+  applicationId    String?          @map("application_id") @db.Uuid
+  fileName         String           @map("file_name")
+  fileType         String           @map("file_type")
+  fileSize         Int              @map("file_size")
+  fileHash         String           @map("file_hash")
+  storagePath      String           @map("storage_path")
+  status           ProcessingStatus @default(UPLOADED)
+  extractionMethod String?          @map("extraction_method")
+  pageCount        Int?             @map("page_count")
+  ocrPageCount     Int?             @map("ocr_page_count")
+  extractedChars   Int?             @map("extracted_chars")
+  rawText          String?          @map("raw_text")
+  error            String?
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  organization     Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  job              Job              @relation(fields: [jobId, orgId], references: [id, orgId], onDelete: Cascade)
+  application      Application?     @relation(fields: [applicationId, orgId], references: [id, orgId], onDelete: SetNull)
+
+  @@unique([orgId, jobId, fileHash])
+  @@unique([id, orgId])
+  @@index([orgId, status])
+  @@index([orgId, createdAt])
+  @@map("cv_uploads")
+}
+
+model CandidateEnrichment {
+  id           String           @id @default(uuid()) @db.Uuid
+  orgId        String           @map("org_id") @db.Uuid
+  candidateId  String           @map("candidate_id") @db.Uuid
+  status       EnrichmentStatus @default(PENDING)
+  provider     String?
+  query        String?
+  links        Json             @default("[]")
+  error        String?
+  searchedAt   DateTime?        @map("searched_at")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+  organization Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  candidate    Candidate        @relation(fields: [candidateId, orgId], references: [id, orgId], onDelete: Cascade)
+
+  @@unique([candidateId, orgId])
+  @@unique([id, orgId])
+  @@index([orgId, status])
+  @@map("candidate_enrichments")
+}
+
+model ScoringLog {
+  id            String       @id @default(uuid()) @db.Uuid
+  orgId         String       @map("org_id") @db.Uuid
+  applicationId String       @map("application_id") @db.Uuid
+  model         String
+  promptVersion String       @map("prompt_version")
+  promptTokens  Int          @map("prompt_tokens")
+  outputTokens  Int          @map("output_tokens")
+  latencyMs     Int          @map("latency_ms")
+  rawResponse   Json         @map("raw_response")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  application   Application  @relation(fields: [applicationId, orgId], references: [id, orgId], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@index([applicationId])
+  @@map("scoring_logs")
+}
+
+model UsageCounter {
+  id           String       @id @default(uuid()) @db.Uuid
+  orgId        String       @map("org_id") @db.Uuid
+  month        DateTime     @db.Date
+  cvProcessed  Int          @default(0) @map("cv_processed")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, month])
+  @@index([orgId])
+  @@map("usage_counters")
+}
+
+model AuditLog {
+  id           String       @id @default(uuid()) @db.Uuid
+  orgId        String       @map("org_id") @db.Uuid
+  actorId      String?      @map("actor_id") @db.Uuid
+  action       String
+  entityType   String       @map("entity_type")
+  entityId     String       @map("entity_id") @db.Uuid
+  metadata     Json?
+  createdAt    DateTime     @default(now()) @map("created_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

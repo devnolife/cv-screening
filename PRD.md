@@ -90,7 +90,7 @@
         │  ├─────────────────────┤    │
         │  │ TEI / embedding svc │    │  ← bge-m3 (share GPU 1)
         │  ├─────────────────────┤    │
-        │  │ (opsional) OCR svc  │    │  ← PaddleOCR utk CV hasil scan
+        │  │ Unlimited-OCR/vLLM │    │  ← OCR CV scan & layout kompleks
         │  └─────────────────────┘    │
         └─────────────────────────────┘
 ```
@@ -137,7 +137,7 @@ Isolasi tenant: filter `org_id` di level query + Postgres RLS sebagai lapis kedu
 | Parse CV → JSON | Qwen2.5-32B-Instruct (AWQ/GPTQ) — kuat bahasa Indonesia + JSON | L40S #0, vLLM |
 | Scoring vs JD | model yang sama (satu deployment, beda prompt) | L40S #0 |
 | Embedding | bge-m3 (multilingual, 1024 dim) | L40S #1 (sisa VRAM banyak) |
-| OCR CV scan | PaddleOCR / docTR | CPU (64 core) atau L40S #1 |
+| OCR CV scan | Baidu Unlimited-OCR (vLLM, multilingual document parsing) | L40S #1 |
 
 Kapasitas kasar: Qwen 32B AWQ di 1× L40S ≈ 30–60 CV scoring/menit dengan batching — jauh di atas kebutuhan pilot.
 ⚠️ Prasyarat: **bersihkan disk hc-ai dulu** (78% terpakai; butuh ±25 GB untuk model 32B AWQ + embedding).
