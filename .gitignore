@@ -47,3 +47,6 @@ next-env.d.ts
 # local tooling artifacts
 .playwright-cli/
 .tmp-test/
+
+# graphify knowledge-graph cache (generated, local only)
+graphify-out/cache/
